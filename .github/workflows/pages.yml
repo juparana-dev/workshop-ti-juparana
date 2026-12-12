@@ -1,0 +1,79 @@
+# Publica a apresentação no GitHub Pages a cada push na main (ou manualmente).
+# Etapas: dependências pelo lockfile → TypeScript → build → verificação do artefato →
+# teste de fumaça no mesmo subcaminho do Pages → upload → deploy → registro.
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Instalar dependências pelo lockfile
+        run: npm ci
+
+      - name: Verificação TypeScript
+        run: npx tsc --noEmit
+
+      - name: Build de produção
+        run: npx vite build
+
+      - name: Verificar o artefato
+        run: node scripts/verificar-dist.mjs dist
+
+      - name: Teste de fumaça no subcaminho do Pages
+        env:
+          JUP_PLAYWRIGHT_MODULE: playwright-core
+          JUP_TELAS: 1920x1080
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core
+          mkdir -p _teste
+          cp -r dist "_teste/${{ github.event.repository.name }}"
+          node scripts/servir.mjs _teste 4173 &
+          sleep 1
+          node scripts/comparar-publicacao.mjs capturar "http://127.0.0.1:4173/${{ github.event.repository.name }}/" _teste-capturas
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Registrar o deployment
+        run: |
+          {
+            echo "## Publicado"
+            echo ""
+            echo "- Apresentação: ${{ steps.deployment.outputs.page_url }}"
+            echo "- Apresentador: ${{ steps.deployment.outputs.page_url }}presenter.html"
+            echo "- Commit: ${{ github.sha }}"
+          } >> "$GITHUB_STEP_SUMMARY"

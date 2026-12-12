@@ -1,0 +1,26 @@
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: #0e1712; color: #e8ece2; font-family: Manrope, system-ui, sans-serif; height: 100vh; }
+#presenter { display: grid; grid-template-rows: 1fr auto auto; height: 100vh; padding: 40px 48px; gap: 32px; }
+.scene { color: #8fa58f; font-size: 18px; margin-bottom: 10px; }
+.now h1 { font-size: 44px; font-weight: 400; line-height: 1.15; max-width: 28ch; }
+.notes { margin-top: 18px; font-size: 21px; line-height: 1.5; color: #c9d3c6; max-width: 62ch; }
+.flags { margin-top: 18px; color: #ecb533; font-size: 18px; }
+.next { border-top: 1px solid #2a3a30; padding-top: 20px; opacity: .75; }
+.next h2 { font-size: 24px; font-weight: 400; }
+footer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 24px; }
+.track { display: flex; gap: 4px; list-style: none; padding: 0; }
+.track li { flex: 1; height: 6px; border-radius: 3px; background: #2a3a30; }
+.track li.done { background: #4f8448; }
+.track li.cur { background: #ecb533; }
+.clock { font-size: 28px; font-variant-numeric: tabular-nums; }
+.clock.over { color: #f08a6a; }
+.keys { grid-column: 1 / -1; color: #8fa58f; font-size: 15px; }
+
+.notice { color: #f1c783; font-weight: 560; line-height: 1.4; margin-top: 12px; }
+
+.position { display: inline-block; margin-bottom: 18px; padding: 6px 12px; border-radius: 999px; background: #ecb533; color: #1f2a24; font-weight: 700; font-size: 16px; letter-spacing: .02em; }

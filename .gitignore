@@ -1,0 +1,32 @@
+# Dependências e builds
+node_modules/
+dist/
+_teste/
+_teste-capturas/
+
+# Material de trabalho local: não é necessário para executar a apresentação e não é distribuído.
+.evidencias-local/
+assets-inbox/
+docs/historico/
+scripts/local/
+*.stl
+*.zip
+
+# Originais em alta resolução (os derivados aprovados estão em public/)
+capa_01.png
+imagem_01.JPG
+imagem_02.JPG
+logo Jup.svg
+logo Jup pto.svg
+
+# Arquivos de apoio à direção, fora do produto
+Prompt-*.md
+Abrir-comparacao.*
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+*.log
+.env*
+.vscode/
+.idea/

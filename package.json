@@ -1,0 +1,21 @@
+{
+  "name": "jup-valor-ti",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5190 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5191",
+    "servir": "node scripts/servir.mjs dist 4173",
+    "verificar": "node scripts/verificar-dist.mjs dist"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,256 @@
+/* Juparanã · grafismo técnico em tema claro. Montserrat para títulos e numerais, Manrope para rótulos. */
+@font-face {
+  font-family: Montserrat;
+  src: url('/fonts/montserrat-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: block;
+}
+
+:root {
+  --ivory: #f4f1e8;
+  --paper: #fbfaf6;
+  --sand: #e6decd;
+  --ink: #1f2a24;
+  --graphite: #2e3a33;
+  --mute: #5d665f;
+  --green: #4f8448;
+  --green-deep: #355f31;
+  --gold: #ecb533;
+  --gold-deep: #8a6209;
+  --title: Montserrat, system-ui, sans-serif;
+  --ui: Manrope, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0e110f; cursor: none; user-select: none; }
+body { font-family: var(--ui); color: var(--ink); }
+body:not(.ready) #stage { opacity: 0; }
+#viewport { position: fixed; inset: 0; }
+
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--ivory);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.scene-layer, .graphic {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+}
+.scene-layer { visibility: hidden; overflow: hidden; }
+.graphic { pointer-events: none; overflow: visible; }
+
+
+/* ── Capa ──────────────────────────────────────────────────────────────── */
+/* Imagem aprovada (capa_01.png → capa-3840.webp), SVG oficial completo e título em HTML. */
+.cover { visibility: visible; background: var(--paper); }
+.cover-bg { position: absolute; inset: 0; background: url('/photo/capa-3840.webp') 50% 50% / cover no-repeat; }
+.cover-logo { position: absolute; left: 128px; top: 122px; width: 360px; height: auto; }
+.cover-title {
+  position: absolute; left: 122px; top: 300px;
+  white-space: nowrap;
+  font: 700 106px/1.02 var(--title);
+  letter-spacing: -.012em;
+  color: var(--green-deep);
+}
+/* Hierarquia por peso e cor, no mesmo sistema: o verbo leva o dourado das linhas da imagem. */
+.cover-title > span { display: block; }
+.cover-title .ct-lead { font-weight: 500; }
+.cover-title .ct-verb { color: #a8740a; }
+
+
+/* ── Filme ─────────────────────────────────────────────────────────────── */
+/* Quadro do filme no campo claro. Só a área útil 2,40:1 aparece: as faixas pretas do arquivo
+   ficam fora do recorte (ver src/data/filme.ts). Sem cartão, sombra, borda ou controles. */
+.film-layer { background: var(--ivory); visibility: visible; display: none; }
+.film-layer[data-mode]:not([data-mode='hidden']) { display: block; }
+.film-frame { position: absolute; overflow: hidden; background: #0b0d0c; }
+.film, .film-still { position: absolute; left: 0; display: block; }
+.film, .film-still, .film-error { visibility: hidden; }
+.film-layer:is([data-mode='playing'], [data-mode='waiting']) .film { visibility: visible; }
+.film-layer[data-mode='ended'] .film-still { visibility: visible; }
+.film-layer[data-mode='unavailable'] .film-error { visibility: visible; }
+.film-error {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 600 40px var(--title); color: #e9e4d6;
+}
+.film-meta { position: absolute; inset: 0; }
+.film-chapter, .film-source { position: absolute; white-space: nowrap; text-align: right; }
+.film-chapter {
+  display: flex; align-items: baseline; gap: 14px;
+  font: 600 28px/1.2 var(--ui); color: var(--ink);
+  transition: opacity .24s ease, transform .24s ease;
+}
+.film-chapter.swap { opacity: 0; transform: translateY(-6px); }
+.ch-num { font-weight: 600; color: var(--mute); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; }
+.film-source { font: 500 20px/1.2 var(--ui); color: var(--mute); }
+.film-layer[data-mode='unavailable'] .film-chapter { visibility: hidden; }
+
+/* ── Frase: ponte entre o filme e as dificuldades ──────────────────────── */
+/* Acima do desenho seguinte: "dificuldade" e "oportunidade" viajam por cima dele até os grupos.
+   Mesma hierarquia da capa: peso e cor no mesmo sistema, sem caixa, aspas ou moldura. */
+.quote { z-index: 2; }
+.q-text {
+  position: absolute; left: 120px; top: 320px;
+  font: 500 124px/1.02 var(--title);
+  letter-spacing: -.012em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.q-part { display: block; width: fit-content; }
+.q-key { font-weight: 700; }
+.q-dif { color: var(--mute); }
+.q-opo { color: var(--green-deep); }
+/* A atribuição ocupa o lugar e o desenho da fonte do filme. */
+.q-credit { position: absolute; white-space: nowrap; text-align: right; font: 500 20px/1.2 var(--ui); color: var(--mute); }
+
+/* ── Título do case ────────────────────────────────────────────────────── */
+.case-title { visibility: hidden; }
+.col-tag, .review-tag {
+  position: absolute;
+  font: 700 22px/1 var(--ui);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.case-name {
+  position: absolute;
+  left: 136px;
+  top: 150px;
+  font: 600 112px/1 var(--title);
+  letter-spacing: -.018em;
+  color: var(--ink);
+  white-space: nowrap;
+  transform-origin: 0 0;
+}
+
+/* ── Conciliação Fiscal: registros ─────────────────────────────────────── */
+/* Sem fundo: as linhas do contexto atravessam por baixo e viram a origem dos feixes. */
+.col-tag { left: 142px; color: var(--mute); }
+.xml-tag { top: 382px; color: var(--green-deep); }
+.erp-tag { top: 742px; }
+.review-tag { left: 1560px; top: 868px; color: var(--gold-deep); }
+
+/* ── Dificuldades, oportunidades e validação ───────────────────────────── */
+/* Um único desenho: rótulos à esquerda, trajetórias no centro, processo à direita. */
+.context { background: var(--ivory); }
+.ctx-head {
+  position: absolute; left: 120px;
+  font: 700 22px/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--mute);
+}
+.ctx-head-d { top: 206px; }
+.ctx-head-o { top: 566px; color: var(--green-deep); }
+.ctx-head-p { left: 1380px; top: 322px; color: var(--ink); }
+.ctx-item { position: absolute; left: 120px; font: 600 34px/38px var(--ui); color: var(--ink); white-space: nowrap; }
+.ctx-d { color: var(--mute); }
+.ctx-who {
+  position: absolute; left: 1376px; top: 364px;
+  font: 700 70px/1 var(--title); letter-spacing: -.015em; color: var(--green-deep); white-space: nowrap;
+}
+.ctx-span { position: absolute; left: 1380px; top: 616px; font: 600 28px/1.2 var(--ui); color: var(--mute); white-space: nowrap; }
+
+/* ── Operação e tempo ──────────────────────────────────────────────────── */
+.map-state { font: 700 17px var(--ui); letter-spacing: .32em; fill: #a39c88; }
+.map-label {
+  font: 600 17px var(--ui); fill: var(--ink);
+  paint-order: stroke; stroke: #f1eee4; stroke-width: 4px; stroke-linejoin: round;
+}
+.map-count { font: 700 19px var(--title); fill: var(--gold-deep); }
+.terr-type { position: absolute; left: 146px; top: 112px; }
+.terr-num {
+  font: 700 330px/.84 var(--title); letter-spacing: -.03em; color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+.terr-unit { margin-top: 8px; font: 600 76px/1.1 var(--title); letter-spacing: -.01em; color: var(--green-deep); }
+.terr-sub { margin-top: 16px; width: 470px; font: 600 30px/1.3 var(--ui); color: var(--mute); }
+.t-eyebrow {
+  position: absolute; left: 160px; top: 150px; padding-left: 24px;
+  border-left: 2px solid #d3cdbf;
+  font: 600 26px/1.2 var(--ui); color: var(--mute);
+}
+.t-big {
+  position: absolute; top: 300px;
+  font: 700 240px/1 var(--title); letter-spacing: -.02em;
+  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+.t-manual { right: 160px; color: var(--ink); transform-origin: 100% 0; }
+.t-auto { left: 148px; color: var(--green-deep); transform-origin: 0 100%; }
+.t-cap { position: absolute; top: 562px; font: 600 30px/1 var(--ui); color: var(--mute); white-space: nowrap; }
+.t-manual-cap { right: 160px; }
+.t-auto-cap { left: 160px; }
+.t-red { position: absolute; right: 160px; top: 214px; text-align: right; }
+.t-red-num {
+  font: 700 280px/.9 var(--title); letter-spacing: -.02em; color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+.t-red-label { margin-top: 22px; font: 600 34px/1.2 var(--ui); color: var(--mute); white-space: nowrap; }
+.t-saved {
+  position: absolute; left: 1050px; top: 808px;
+  display: flex; align-items: baseline; gap: 12px; white-space: nowrap;
+  font: 600 28px/1 var(--ui); color: var(--gold-deep);
+}
+.t-saved strong { font: 700 44px/1 var(--title); letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums; }
+.unit { font-size: .42em; font-weight: 600; letter-spacing: 0; margin-left: .14em; }
+.pct { font-size: .46em; font-weight: 600; margin-left: .04em; letter-spacing: 0; }
+
+/* ── Encerramento ──────────────────────────────────────────────────────── */
+.close { background: var(--ivory); }
+.close-logo { position: absolute; left: 136px; top: 862px; width: 520px; height: auto; }
+.close-photo { position: absolute; left: 0; top: 0; width: 1920px; height: 748px; overflow: hidden; background: #0d1210; }
+.close-photo-img {
+  position: absolute; inset: 0;
+  background: url('/photo/juparana-noite-larga.webp') 50% 50% / cover no-repeat;
+  transform: scale(1.07);
+}
+/* A panorâmica continua o mesmo movimento enquanto a composição sai no retorno: sem salto de escala. */
+#stage:is([data-step='m6'], [data-leaving='m6']) .close-photo-img { animation: close-settle 11s cubic-bezier(.16, .7, .3, 1) forwards; }
+#stage:is([data-step='m6'], [data-leaving='m6'])[data-hold='true'] .close-photo-img { animation-play-state: paused; }
+@keyframes close-settle { to { transform: scale(1); } }
+
+/* ── Controles ─────────────────────────────────────────────────────────── */
+#blackout { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 50; }
+#blackout.on { opacity: 1; }
+#cursor {
+  position: fixed; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(236 181 51 / .7) 0 12%, rgb(236 181 51 / .16) 37%, transparent 70%);
+  pointer-events: none; opacity: 0; transition: opacity .4s; z-index: 40;
+}
+#cursor.on { opacity: 1; }
+
+#diag {
+  position: fixed; left: 24px; bottom: 24px; width: 760px; max-height: 70vh; overflow: auto;
+  padding: 16px 18px; border-radius: 10px; background: rgb(8 14 10 / .96); color: #dfe6dc;
+  font: 13px/1.45 ui-monospace, Consolas, monospace; z-index: 70; display: none; cursor: default; pointer-events: auto;
+}
+#diag.on { display: block; }
+#diag header { display: flex; justify-content: space-between; margin-bottom: 6px; font-family: system-ui; }
+#diag .diag-state { color: var(--gold); margin-bottom: 8px; }
+#diag ol { padding-left: 0; list-style: none; }
+#diag li { opacity: .6; }
+#diag li.mapped { opacity: 1; }
+#diag dl { display: grid; grid-template-columns: 110px 1fr; gap: 2px 12px; margin-top: 6px; }
+#diag button { margin-top: 10px; font: inherit; padding: 4px 10px; cursor: pointer; }
+.fatal { color: #f88; padding: 40px; white-space: pre-wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  #blackout, #cursor { transition: none; }
+  #stage:is([data-step='m6'], [data-leaving='m6']) .close-photo-img { animation: none; }
+  .close-photo-img { transform: none; }
+}
